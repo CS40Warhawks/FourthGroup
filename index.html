@@ -3430,7 +3430,8 @@ chpwUI();
 </script>
 <script>
 /* ================= TRSS REQUESTS (anyone can send; Group 4 Staff can read) ================= */
-const TRSS_EMAIL='C27Chirag.Ponnada@afacademy.af.edu';
+const TRSS_EMAIL='chirag.ponnada@gmail.com';        /* automatic copy (FormSubmit) */
+const TRSS_INBOX='C27Chirag.Ponnada@afacademy.af.edu'; /* used by the "Email it yourself" button */
 const tq=id=>document.getElementById(id);
 const trsFields=[['sq','Squadron'],['date','Date of training'],['equip','Equipment requested'],['obj','Training objectives'],['poc','POC'],['email','POC email'],['phone','POC phone'],['cc','Commander']];
 tq('trs-sq').insertAdjacentHTML('beforeend',G4_SQS.map(n=>`<option value="CS-${n}">CS-${n} ${esc(G4_NICK[n])}</option>`).join('')+'<option value="Group 4">Group 4 staff</option>');
@@ -3472,7 +3473,7 @@ tq('trs-form').addEventListener('submit',async e=>{
   tq('trs-done-p').textContent=mailed?`Your request was emailed to TRSS${saved?' and a copy is saved for Group 4 Staff':''}. Keep an eye on your email for a reply.`
     :'Your request is saved for Group 4 Staff, but the email to TRSS didn’t go out automatically. Use “Email it yourself” below so TRSS gets it right away.';
   tq('trs-done-sum').innerHTML=trsFields.filter(([k])=>r[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(k==='date'?trsDateText(r[k]):r[k])}</dd>`).join('');
-  const mt=tq('trs-mailto');mt.hidden=mailed;mt.href=`mailto:${TRSS_EMAIL}?subject=${encodeURIComponent(`TRSS Request · ${r.sq} · ${r.date}`)}&body=${encodeURIComponent(trsBody(r))}`;
+  const mt=tq('trs-mailto');mt.hidden=mailed;mt.href=`mailto:${TRSS_INBOX}?subject=${encodeURIComponent(`TRSS Request · ${r.sq} · ${r.date}`)}&body=${encodeURIComponent(trsBody(r))}`;
   tq('trs-form').hidden=true;tq('trs-done').hidden=false;tq('trs-done').scrollIntoView({block:'nearest'});
   try{localStorage.setItem('g4-trss-last',JSON.stringify({sq:r.sq,poc:r.poc,cc:r.cc,email:r.email,phone:r.phone}))}catch(err){}
 });
