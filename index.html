@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15225a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="4th Group">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Fourth Group One Stop Shop</title>
 </head>
 <body>
@@ -28,7 +36,7 @@
 
   const SB='https://qupkzkbrkyiapdldtbxh.supabase.co',KEY='sb_publishable_z29zVsBAUljp8qgoFtHkmQ_a8-4zNgh';
   /* group-staff collections live in one shared place (stored under squadron 31) */
-  const GROUP_COLS=new Set(['grp_items','grp_info','trss_req']);
+  const GROUP_COLS=new Set(['grp_items','grp_info','trss_req','trss_status']);
   const sqOf=col=>GROUP_COLS.has(col)?31:sq;
   const CHIEF_COLS=new Set(['chief_entries','chief_info']);
   const tok=col=>{try{return GROUP_COLS.has(col)?(sessionStorage.getItem('g4-wg')||sessionStorage.getItem('g4-wa')):CHIEF_COLS.has(col)?(sessionStorage.getItem('g4-wc-'+sq)||sessionStorage.getItem('g4-w-'+sq)||sessionStorage.getItem('g4-wa')):(sessionStorage.getItem('g4-w-'+sq)||sessionStorage.getItem('g4-wa'))}catch(e){return null}};
@@ -40,6 +48,7 @@
       throw{code:/not allowed|permission denied/i.test(t)||r.status===401||r.status===403?'invalid_argument':(r.status===413?'quota_exceeded':'unavailable'),message:t}}
     if(r.status===204)return null;const txt=await r.text();return txt?JSON.parse(txt):null;
   }
+  window.G4_GET=path=>rest(path);
   window.G4_RPC=(fn,args)=>rest('rpc/'+fn,{method:'POST',body:JSON.stringify(args)});
   const put=(col,id,body)=>rest('rpc/gput',{method:'POST',body:JSON.stringify({p_sq:sqOf(col),p_col:col,p_id:id,p_body:body,p_token:tok(col)})});
   const del=(col,id)=>rest('rpc/gremove',{method:'POST',body:JSON.stringify({p_sq:sqOf(col),p_col:col,p_id:id,p_token:tok(col)})});
@@ -848,6 +857,79 @@ body.is-land footer.wrap{color:#8f9ccc}
 .brand a.g4-logo{display:block;border-radius:50%}
 .brand a.g4-logo:focus-visible{outline:2px solid #fff;outline-offset:4px}
 @media (max-width:899px){.g4-home{margin:8px 0 4px;padding:7px 10px;font-size:13.5px}}
+/* group calendar */
+.gc-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.gc-f{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--muted);font:600 13px var(--body);cursor:pointer;opacity:.55}
+.gc-f.on{border-color:var(--c);color:var(--fg);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.gc-f img{width:26px;height:26px;object-fit:contain}
+.gc-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.gc-nav h3{margin:0 auto 0 4px;font-size:20px}
+.gc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.gc-dow{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;padding:4px 0}
+.gc-day{min-height:96px;padding:6px;border-radius:10px;background:var(--soft);border:1px solid transparent;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:3px}
+.gc-day.out{opacity:.45}
+.gc-day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.gc-day.clash{background:color-mix(in srgb,#f3cf1c 16%,var(--soft))}
+.gc-dn{display:flex;justify-content:space-between;align-items:center;font:600 13px var(--body)}
+.gc-clash{font:700 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#7a5a00;background:#f3cf1c;border-radius:6px;padding:2px 5px}
+.gc-ev{font-size:12px;line-height:1.25;padding:2px 5px;border-radius:5px;background:color-mix(in srgb,var(--c) 16%,var(--surface));border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-ev b{color:var(--c)}
+.gc-more{font-size:11.5px;color:var(--muted)}
+.gc-dots{display:none;gap:3px;flex-wrap:wrap;margin-top:auto}
+.gc-dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+@media (max-width:700px){.gc-day{min-height:54px;padding:4px}.gc-ev,.gc-more{display:none}.gc-dots{display:flex}.gc-clash{font-size:0;padding:0;width:8px;height:8px;border-radius:50%}}
+.gc-list{display:grid;gap:8px}
+.gc-item{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--surface)}
+.gc-item img{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
+.gc-when{font:600 12px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.gc-title{font-weight:600}
+.gc-title b{color:var(--c)}
+.gc-loc{font-size:13.5px;color:var(--muted)}
+.gc-panel{margin-bottom:16px}
+/* admin funds */
+.gfd-wrap{overflow-x:auto}
+.gfd{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:560px}
+.gfd th,.gfd td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.gfd th:first-child,.gfd td:first-child{text-align:left}
+.gfd th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gfd tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--fg)}
+.gfd td.neg{color:var(--signal)}
+.gfd-sq{display:inline-flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none;font-weight:600}
+.gfd-sq img{width:26px;height:26px;object-fit:contain}
+.gfd-h{margin:18px 0 8px}
+.gfd-pimg{width:34px;height:34px;object-fit:contain}
+.gs-funds,.gs-backup{margin-top:16px}
+/* TRSS status */
+.trs-st{display:inline-block;font:700 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--soft);color:var(--muted)}
+.trs-st.st-review{background:#e6ecff;color:#2b4596}.trs-st.st-approved,.trs-st.st-done{background:#dcf3e6;color:#13804d}
+.trs-st.st-ready{background:#fff2c2;color:#7a5a00}.trs-st.st-denied{background:var(--signal-bg);color:var(--signal)}
+.trs-act{min-width:200px}.trs-act select,.trs-act input{width:100%;font:500 13px var(--body);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+@media (max-width:520px){.trs-act{grid-column:1/-1;flex-direction:column!important;align-items:stretch!important}}
+.trs-code{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin:0 0 10px}
+.trs-code b{font:700 16px var(--mono);letter-spacing:.04em;background:var(--soft);padding:3px 8px;border-radius:6px}
+.trs-mine{margin-top:16px}
+.trs-mine-list{display:grid;gap:8px}
+.trs-mine-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.trs-mine-item>div{display:grid;gap:2px;min-width:0}
+.trs-mine-item span{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.trs-mine-item .trs-note{color:var(--fg)}
+.trs-mine-item code{font-size:11.5px;color:var(--muted)}
+/* QR sheet */
+.qr-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.qr-card{margin:0;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:#0d1747;display:grid;gap:10px;break-inside:avoid}
+.qr-head{display:flex;gap:10px;align-items:center}
+.qr-head img{width:44px;height:44px;object-fit:contain}
+.qr-head b{display:block;font:700 18px/1.1 var(--display);text-transform:uppercase}
+.qr-head span{font-size:12.5px;color:#4a5578}
+.qr-code svg{width:100%;height:auto;display:block}
+.qr-card figcaption{font:500 10.5px var(--mono);color:#4a5578;overflow-wrap:anywhere;text-align:center}
+@media print{
+  body.printing-qr *{visibility:hidden}
+  body.printing-qr .qr-sheet,body.printing-qr .qr-sheet *{visibility:visible}
+  body.printing-qr .qr-sheet{position:absolute;left:0;top:0;width:100%;grid-template-columns:repeat(3,1fr);gap:10px}
+  body.printing-qr .qr-card{border:1px solid #999}
+}
+
 </style>
 
 <header class="top">
@@ -882,6 +964,8 @@ body.is-land footer.wrap{color:#8f9ccc}
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" id="tab-grp" aria-controls="p-grp" aria-selected="false" hidden>Group 4 Staff</button>
     <button role="tab" id="tab-trss" aria-controls="p-trss" aria-selected="false" hidden>TRSS Requests</button>
+    <button role="tab" id="tab-gcal" aria-controls="p-gcal" aria-selected="false" hidden>Group Calendar</button>
+    <button role="tab" id="tab-qr" aria-controls="p-qr" aria-selected="false" hidden>QR Codes</button>
     <button role="tab" id="tab-mwr" aria-controls="p-form" aria-selected="true">MWR</button>
     <button role="tab" id="tab-pagrp" aria-controls="p-pa" aria-selected="false">Public Affairs</button>
     <button role="tab" id="tab-staff" aria-controls="p-staff" aria-selected="false">Staff</button>
@@ -1493,6 +1577,24 @@ body.is-land footer.wrap{color:#8f9ccc}
         </form>
       </div>
 
+      <div class="panel gs-funds" id="gp-funds">
+        <div class="gf-ledger-head">
+          <h3 style="margin:0">Squadron gift funds</h3>
+          <button type="button" class="btn ghost small" id="gp-funds-refresh">Refresh</button>
+        </div>
+        <p class="hint" id="gp-funds-msg" style="margin:6px 0 10px"></p>
+        <div class="gfd-wrap" id="gp-funds-table"></div>
+        <h4 class="gfd-h" id="gp-pend-h" hidden>Pending requests</h4>
+        <div id="gp-pend" class="gs-list"></div>
+      </div>
+      <div class="panel gs-backup">
+        <div class="gf-ledger-head">
+          <h3 style="margin:0">Backup</h3>
+          <button type="button" class="btn small" id="gp-backup">Download backup</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Saves everything on the site (all squadrons, Group 4 Staff and TRSS) to one file. Private sections stay encrypted inside it. Keep it somewhere safe; send it to Claude if the site ever needs restoring.</p>
+        <p class="status" id="gp-backup-msg" role="status" style="margin:6px 0 0"></p>
+      </div>
       <div class="panel gs-trss" id="gp-trss">
         <div class="gf-ledger-head">
           <h3 style="margin:0">TRSS requests <span class="chip" id="gp-trss-n"></span></h3>
@@ -1514,7 +1616,7 @@ body.is-land footer.wrap{color:#8f9ccc}
       <div>
         <div class="kicker">Fourth Group · Training support</div>
         <h2>TRSS Requests</h2>
-        <p class="lede">Request equipment and support for squadron training. Your request is emailed straight to TRSS and a copy is kept for Group 4 Staff.</p>
+        <p class="lede">Request equipment and support for squadron training. Requests go to your Group 4 staff team, who coordinate the equipment with TRSS and follow up with you.</p>
       </div>
     </div>
 
@@ -1536,10 +1638,65 @@ body.is-land footer.wrap{color:#8f9ccc}
     </form>
 
     <div id="trs-done" class="panel trs-done" hidden>
+      <p class="trs-code" id="trs-code-wrap" hidden>Request code <b id="trs-code"></b><span class="hint">Use it to check the status of this request later.</span></p>
       <h3 id="trs-done-h">Request sent</h3>
       <p id="trs-done-p"></p>
       <dl id="trs-done-sum" class="trs-sum"></dl>
       <div class="row"><a class="btn ghost" id="trs-mailto" hidden>Email it yourself</a><button type="button" class="btn" id="trs-again">Submit another request</button></div>
+    </div>
+    <div class="panel trs-mine" id="trs-mine-panel">
+      <h3>Check a request</h3>
+      <div id="trs-mine" class="trs-mine-list"></div>
+      <form id="trs-check" class="row" style="align-items:end;margin-top:10px" novalidate>
+        <label for="trs-check-code" style="flex:1 1 220px">Request code<input id="trs-check-code" maxlength="40" autocomplete="off" placeholder="e.g. va6zl22m3cmxnnaakr"></label>
+        <button type="submit" class="btn ghost">Check status</button>
+      </form>
+      <p class="status" id="trs-check-msg" role="status" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- GROUP CALENDAR -->
+  <section role="tabpanel" id="p-gcal" aria-labelledby="tab-gcal" hidden>
+    <div class="cal-top">
+      <div>
+        <div class="kicker">Fourth Group · CS-31 to CS-40</div>
+        <h2>Group Calendar</h2>
+        <p class="lede">Every squadron’s events in one place. Days where two or more squadrons have something planned are flagged so you can spot clashes early.</p>
+      </div>
+      <div class="cal-auth"><span class="live" id="gc-live"><i></i><span id="gc-live-text">Loading…</span></span></div>
+    </div>
+    <div class="gc-filter" id="gc-filter" role="group" aria-label="Show squadrons"></div>
+    <div class="panel gc-panel">
+      <div class="gc-nav">
+        <button type="button" class="btn ghost small" id="gc-prev" aria-label="Previous month">&#8249;</button>
+        <h3 id="gc-month" aria-live="polite"></h3>
+        <button type="button" class="btn ghost small" id="gc-next" aria-label="Next month">&#8250;</button>
+        <button type="button" class="btn ghost small" id="gc-today">Today</button>
+      </div>
+      <div class="gc-grid" id="gc-grid"></div>
+    </div>
+    <div class="panel">
+      <h3 id="gc-list-h">Coming up</h3>
+      <div id="gc-list" class="gc-list"></div>
+    </div>
+  </section>
+
+  <!-- QR CODES -->
+  <section role="tabpanel" id="p-qr" aria-labelledby="tab-qr" hidden>
+    <div class="cal-top">
+      <div>
+        <div class="kicker">Fourth Group · print and post</div>
+        <h2>QR Codes</h2>
+        <p class="lede">One code per squadron. Scanning it opens that squadron’s page directly. Print the sheet for squadron boards, briefings and the CQ desk.</p>
+      </div>
+      <div class="cal-auth"><button type="button" class="btn" id="qr-print">Print sheet</button></div>
+    </div>
+    <p class="status" id="qr-msg" role="status"></p>
+    <div class="qr-sheet" id="qr-sheet"></div>
+    <div class="panel qr-app">
+      <h3>Put the site on your phone’s Home Screen</h3>
+      <p><b>iPhone:</b> open the site in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+      <p class="hint" style="margin:0">It opens like an app with the Fourth Group patch as its icon.</p>
     </div>
   </section>
 
@@ -3444,13 +3601,14 @@ async function trsSave(rec){
     const aes=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt']);
     const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,te.encode(JSON.stringify(rec))));
     const ek=new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},await trsPub(),k));
-    await db.collection('trss_req').add({v:1,ek:toB64(ek),iv:toB64(iv),ct:toB64(ct),at:rec.at});return true}
+    const ref=await db.collection('trss_req').add({v:1,ek:toB64(ek),iv:toB64(iv),ct:toB64(ct),at:rec.at});return ref.id}
   catch(e){console.warn('trss save',e);return false}
 }
 function trsDateText(d){try{return fromIso(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}catch(e){return d}}
-function trsBody(r){return trsFields.filter(([k])=>r[k]).map(([k,l])=>`${l}: ${k==='date'?trsDateText(r[k]):r[k]}`).join('\n')}
+function trsBody(r){return (r.code?`Request code: ${r.code}\n`:'')+trsFields.filter(([k])=>r[k]).map(([k,l])=>`${l}: ${k==='date'?trsDateText(r[k]):r[k]}`).join('\n')}
 async function trsEmail(r){
   const payload={_subject:`TRSS Request · ${r.sq} · ${r.date}`,_template:'table',_captcha:'false'};
+  if(r.code)payload['Request code']=r.code;
   if(r.email)payload._replyto=r.email;
   trsFields.forEach(([k,l])=>{if(r[k])payload[l]=k==='date'?trsDateText(r[k]):r[k]});
   try{const res=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(TRSS_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
@@ -3465,13 +3623,15 @@ tq('trs-form').addEventListener('submit',async e=>{
   if(miss){msg.textContent='Please fill in every required field.';tq(miss[0]).focus();return}
   if(r.email&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(r.email)){msg.textContent='Check the POC email address.';tq('trs-email').focus();return}
   btn.disabled=true;msg.textContent='Sending…';
-  const [saved,mailed]=await Promise.all([trsSave(r),trsEmail(r)]);
+  r.code=null;const saved=await trsSave(r);r.code=saved||null;const mailed=await trsEmail(r);
   btn.disabled=false;
   if(!saved&&!mailed){msg.textContent='That didn’t go through. Check your connection and try again.';return}
   msg.textContent='';
   tq('trs-done-h').textContent=mailed?'Request sent':'Request saved';
-  tq('trs-done-p').textContent=mailed?`Your request was emailed to TRSS${saved?' and a copy is saved for Group 4 Staff':''}. Keep an eye on your email for a reply.`
-    :'Your request is saved for Group 4 Staff, but the email to TRSS didn’t go out automatically. Use “Email it yourself” below so TRSS gets it right away.';
+  tq('trs-done-p').textContent=mailed?'Your request went to your Group 4 staff team. They’ll coordinate with TRSS and follow up with you.'
+    :'Your request is saved for your Group 4 staff team, but the email notice didn’t go out. Use “Email it yourself” below so they see it right away.';
+  tq('trs-code-wrap').hidden=!saved;tq('trs-code').textContent=saved||'';
+  if(saved)trsMineAdd({id:saved,sq:r.sq,date:r.date,equip:r.equip.split('\n')[0].slice(0,80),at:r.at});
   tq('trs-done-sum').innerHTML=trsFields.filter(([k])=>r[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(k==='date'?trsDateText(r[k]):r[k])}</dd>`).join('');
   const mt=tq('trs-mailto');mt.hidden=mailed;mt.href=`mailto:${TRSS_INBOX}?subject=${encodeURIComponent(`TRSS Request · ${r.sq} · ${r.date}`)}&body=${encodeURIComponent(trsBody(r))}`;
   tq('trs-form').hidden=true;tq('trs-done').hidden=false;tq('trs-done').scrollIntoView({block:'nearest'});
@@ -3493,6 +3653,7 @@ async function trsGRender(){
   for(const d of trsG.raw){try{const k=await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,fromB64(d.ek));
     const aes=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']);
     out.push({...JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(d.iv)},aes,fromB64(d.ct)))),id:d.id})}catch(e){}}
+  const stat=await trsStatuses(out.map(x=>x.id));
   if(my!==trsG.seq)return;trsG.items=out;
   const today=isoOf(new Date());
   out.sort((a,b)=>((a.date<today)-(b.date<today))||(a.date||'').localeCompare(b.date||''));
@@ -3500,12 +3661,14 @@ async function trsGRender(){
   el.innerHTML=out.length?out.map(x=>`<article class="gs-item ${x.date&&x.date<today?'done':''}" data-id="${esc(x.id)}">
       <span class="trs-dot" aria-hidden="true"></span>
       <div class="gs-main">
-        <div class="gs-tags"><span class="gs-type">${esc(x.sq||'')}</span><span class="gs-sq">${esc(x.date?trsDateText(x.date):'No date')}</span>${x.date&&x.date<today?'<span>Past</span>':''}</div>
+        <div class="gs-tags">${trsBadge(stat[x.id])}<span class="gs-type">${esc(x.sq||'')}</span><span class="gs-sq">${esc(x.date?trsDateText(x.date):'No date')}</span>${x.date&&x.date<today?'<span>Past</span>':''}</div>
         <div class="gs-title">${esc((x.equip||'').split('\n')[0].slice(0,120))}</div>
         <div class="gs-meta"><span>POC ${esc(x.poc||'')}</span>${x.email?`<span><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></span>`:''}${x.phone?`<span>${esc(x.phone)}</span>`:''}<span>CC ${esc(x.cc||'')}</span><span>Sent ${esc(new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</span></div>
         <p class="gs-notes"><b>Equipment:</b> ${esc(x.equip||'')}\n<b>Objectives:</b> ${esc(x.obj||'')}</p>
       </div>
-      <div class="gs-act"><button type="button" class="linkbtn danger" data-trs-del="${esc(x.id)}">Delete</button></div>
+      <div class="gs-act trs-act"><select class="trs-set" data-id="${esc(x.id)}" aria-label="Status">${Object.entries(TRS_ST).map(([k,l])=>`<option value="${k}"${(stat[x.id]?.s||'new')===k?' selected':''}>${l}</option>`).join('')}</select>
+        <input class="trs-note-in" data-id="${esc(x.id)}" maxlength="140" placeholder="Note for requester (optional)" value="${esc(stat[x.id]?.note||'')}">
+        <button type="button" class="linkbtn danger" data-trs-del="${esc(x.id)}">Delete</button></div>
     </article>`).join(''):'<p class="empty">No TRSS requests yet.</p>';
 }
 let trsDelArmed=null;
@@ -3519,6 +3682,160 @@ tq('gp-trss-list').addEventListener('click',async e=>{const b=e.target.closest('
   db.collection('trss_req').onSnapshot(snap=>{trsG.raw=snap.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.ek&&d.ct);trsGRender()},()=>{});
   const prev=gsOnAuth;window.gsOnAuth=gsOnAuth=async function(){await prev();trsGRender()};
 })();
+
+/* ---- request status: Group 4 Staff set it; requesters can check it ---- */
+const TRS_ST={new:'New',review:'In review',approved:'Approved',ready:'Ready for pickup',denied:'Denied',done:'Complete'};
+function trsMine(){try{return JSON.parse(localStorage.getItem('g4-trss-mine')||'[]')}catch(e){return[]}}
+function trsMineAdd(x){const a=trsMine().filter(y=>y.id!==x.id);a.unshift(x);try{localStorage.setItem('g4-trss-mine',JSON.stringify(a.slice(0,20)))}catch(e){}trsMineRender()}
+async function trsStatuses(ids){if(!ids.length)return{};const out={};
+  try{const rows=await G4_GET(`gdocs?sq=eq.31&col=eq.trss_status&live=is.true&id=in.(${encodeURIComponent(ids.map(i=>'"'+i+'"').join(','))})&select=id,body`)||[];
+    rows.forEach(r=>out[r.id]=r.body)}catch(e){}return out}
+const trsBadge=s=>`<span class="trs-st st-${esc(s&&s.s||'new')}">${esc(TRS_ST[s&&s.s]||'Sent')}</span>`;
+async function trsMineRender(){const box=tq('trs-mine');if(!box)return;const mine=trsMine();
+  if(!mine.length){box.innerHTML='<p class="hint" style="margin:0">Requests you send from this device show up here with their status.</p>';return}
+  const st=await trsStatuses(mine.map(m=>m.id));
+  box.innerHTML=mine.map(m=>`<div class="trs-mine-item">${trsBadge(st[m.id])}<div><b>${esc(m.sq)} · ${esc(m.date?trsDateText(m.date):'')}</b><span>${esc(m.equip||'')}</span>${st[m.id]&&st[m.id].note?`<span class="trs-note">${esc(st[m.id].note)}</span>`:''}<code>${esc(m.id)}</code></div></div>`).join('')}
+tq('trs-check').addEventListener('submit',async e=>{e.preventDefault();const code=tq('trs-check-code').value.trim(),msg=tq('trs-check-msg');
+  if(!/^[A-Za-z0-9_-]{6,64}$/.test(code)){msg.textContent='Enter the request code from your confirmation.';return}
+  msg.textContent='Checking…';const st=await trsStatuses([code]);const s=st[code];
+  msg.innerHTML=s?`Status: ${trsBadge(s)}${s.note?' · '+esc(s.note):''}`:'No update yet. If you just sent it, it’s waiting for your Group 4 staff team to review.'});
+if(G4_TRSS)trsMineRender();
+
+async function trsSetStatus(id){const sel=document.querySelector(`.trs-set[data-id="${id}"]`),note=document.querySelector(`.trs-note-in[data-id="${id}"]`);if(!sel)return;
+  sel.disabled=true;try{await trsG.db.collection('trss_status').doc(id).set({s:sel.value,note:(note.value||'').trim().slice(0,140),at:Date.now()})}catch(e){sel.title='Not saved. Sign in again and retry.'}sel.disabled=false;trsGRender()}
+tq('gp-trss-list').addEventListener('change',e=>{const t=e.target.closest('.trs-set,.trs-note-in');if(t)trsSetStatus(t.dataset.id)});
+</script>
+<script>
+/* ================= GROUP CALENDAR, QR CODES, ADMIN FUNDS, BACKUP ================= */
+const pq=id=>document.getElementById(id);
+const SQ_COLORS={31:'#5b6b8c',32:'#1f8a5b',33:'#d9a400',34:'#c8202f',35:'#2f8fd8',36:'#d6589f',37:'#3d4fb8',38:'#8a1f2b',39:'#6a3fc1',40:'#e07a1f'};
+const adminKa=()=>{try{return sessionStorage.getItem('g4-wa')?sessionStorage.getItem('g4-ka'):null}catch(e){return null}};
+const monthName=(y,m)=>new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+
+/* ---------- group calendar ---------- */
+const gc={events:[],on:new Set(G4_SQS),y:new Date().getFullYear(),m:new Date().getMonth(),loaded:false,timer:null};
+pq('gc-filter').innerHTML=G4_SQS.map(n=>`<button type="button" class="gc-f on" data-sq="${n}" aria-pressed="true" title="CS-${n} ${esc(G4_NICK[n])}" style="--c:${SQ_COLORS[n]}"><img src="${G4_PATCH[n]}" alt=""><span>${n}</span></button>`).join('')
+  +'<button type="button" class="linkbtn" id="gc-all">Show all</button>';
+async function gcLoad(){
+  try{const rows=await G4_GET('gdocs?col=eq.cal_events&live=is.true&select=sq,id,body')||[];
+    gc.events=rows.map(r=>({sq:r.sq,id:r.id,...r.body})).filter(x=>x.date&&G4_SQS.includes(+x.sq));gc.loaded=true;
+    pq('gc-live').dataset.state='ok';pq('gc-live-text').textContent=`Live · ${gc.events.length} event${gc.events.length===1?'':'s'}`}
+  catch(e){pq('gc-live').dataset.state='off';pq('gc-live-text').textContent='Couldn’t load right now'}
+  gcRender();
+}
+function gcRender(){
+  const shown=gc.events.filter(x=>gc.on.has(+x.sq));
+  const byDay={};shown.forEach(x=>{(byDay[x.date]=byDay[x.date]||[]).push(x)});
+  Object.values(byDay).forEach(a=>a.sort((p,q)=>(p.start||'99').localeCompare(q.start||'99')||p.sq-q.sq));
+  pq('gc-month').textContent=monthName(gc.y,gc.m);
+  const first=new Date(gc.y,gc.m,1),start=new Date(first);start.setDate(1-first.getDay());
+  const today=isoOf(new Date());let h='';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>h+=`<div class="gc-dow">${d}</div>`);
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=isoOf(d),ev=byDay[iso]||[];
+    const sqs=new Set(ev.map(x=>+x.sq));const clash=sqs.size>1;
+    h+=`<div class="gc-day${d.getMonth()!==gc.m?' out':''}${iso===today?' today':''}${clash?' clash':''}" data-date="${iso}">
+      <div class="gc-dn">${d.getDate()}${clash?`<span class="gc-clash" title="${sqs.size} squadrons">${sqs.size} sqns</span>`:''}</div>
+      ${ev.slice(0,3).map(x=>`<div class="gc-ev" style="--c:${SQ_COLORS[x.sq]}" title="CS-${x.sq}: ${esc(x.title||'')}"><b>${x.sq}</b> ${esc(x.title||'')}</div>`).join('')}
+      ${ev.length>3?`<div class="gc-more">+${ev.length-3} more</div>`:''}
+      <div class="gc-dots">${[...sqs].map(n=>`<i style="--c:${SQ_COLORS[n]}"></i>`).join('')}</div>
+    </div>`}
+  pq('gc-grid').innerHTML=h;
+  const lim=new Date();lim.setDate(lim.getDate()+60);const limIso=isoOf(lim);
+  const up=shown.filter(x=>x.date>=today&&x.date<=limIso).sort((a,b)=>a.date.localeCompare(b.date)||(a.start||'99').localeCompare(b.start||'99'));
+  pq('gc-list-h').textContent=`Coming up (next 60 days)`;
+  pq('gc-list').innerHTML=up.length?up.map(x=>{const n=(byDay[x.date]||[]).length>1&&new Set(byDay[x.date].map(y=>+y.sq)).size>1;
+    return `<div class="gc-item" style="--c:${SQ_COLORS[x.sq]}"><img src="${G4_PATCH[x.sq]}" alt="">
+      <div><div class="gc-when">${esc(fromIso(x.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}${x.start?` · ${esc(x.start)}${x.end?'–'+esc(x.end):''}`:''}${n?' <span class="gc-clash">Same day as another squadron</span>':''}</div>
+      <div class="gc-title"><b>CS-${x.sq}</b> ${esc(x.title||'')}</div>${x.location?`<div class="gc-loc">${esc(x.location)}</div>`:''}</div></div>`}).join('')
+    :`<p class="empty">${gc.loaded?'Nothing on the calendar in the next 60 days for the squadrons shown.':'Loading…'}</p>`;
+}
+pq('gc-filter').addEventListener('click',e=>{const b=e.target.closest('.gc-f');if(b){const n=+b.dataset.sq;gc.on.has(n)?gc.on.delete(n):gc.on.add(n);b.classList.toggle('on');b.setAttribute('aria-pressed',gc.on.has(n));gcRender();return}
+  if(e.target.id==='gc-all'){G4_SQS.forEach(n=>gc.on.add(n));pq('gc-filter').querySelectorAll('.gc-f').forEach(b=>{b.classList.add('on');b.setAttribute('aria-pressed','true')});gcRender()}});
+pq('gc-prev').onclick=()=>{gc.m--;if(gc.m<0){gc.m=11;gc.y--}gcRender()};
+pq('gc-next').onclick=()=>{gc.m++;if(gc.m>11){gc.m=0;gc.y++}gcRender()};
+pq('gc-today').onclick=()=>{const t=new Date();gc.y=t.getFullYear();gc.m=t.getMonth();gcRender()};
+pq('gc-grid').addEventListener('click',e=>{const d=e.target.closest('.gc-day');if(!d)return;const iso=d.dataset.date;
+  const el=[...pq('gc-list').querySelectorAll('.gc-item')];const ev=gc.events.filter(x=>x.date===iso&&gc.on.has(+x.sq));
+  if(!ev.length)return;pq('gc-list-h').textContent=fromIso(iso).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  pq('gc-list').innerHTML=ev.map(x=>`<div class="gc-item" style="--c:${SQ_COLORS[x.sq]}"><img src="${G4_PATCH[x.sq]}" alt=""><div><div class="gc-when">${x.start?esc(x.start)+(x.end?'–'+esc(x.end):''):'All day'}</div><div class="gc-title"><b>CS-${x.sq}</b> ${esc(x.title||'')}</div>${x.location?`<div class="gc-loc">${esc(x.location)}</div>`:''}${x.notes?`<div class="gc-loc">${esc(x.notes)}</div>`:''}</div></div>`).join('')
+    +'<button type="button" class="linkbtn" id="gc-back">Back to coming up</button>';
+  pq('gc-list').scrollIntoView({block:'nearest',behavior:'smooth'})});
+pq('gc-list').addEventListener('click',e=>{if(e.target.id==='gc-back')gcRender()});
+function gcStart(){if(!gc.timer){gcLoad();gc.timer=setInterval(()=>{if(!document.hidden&&!pq('p-gcal').hidden)gcLoad()},60000)}}
+
+/* ---------- QR codes ---------- */
+let qrLib=null;
+function qrLoad(){if(!qrLib)qrLib=new Promise((res,rej)=>{if(window.qrcode)return res(window.qrcode);const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=()=>res(window.qrcode);s.onerror=()=>{qrLib=null;rej(new Error('qr'))};document.head.appendChild(s)});return qrLib}
+const siteBase=()=>location.origin+location.pathname;
+async function qrRender(){
+  const sheet=pq('qr-sheet');if(sheet.dataset.done)return;
+  pq('qr-msg').textContent='Making codes…';
+  let qr;try{qr=await qrLoad()}catch(e){pq('qr-msg').textContent='The QR maker couldn’t load. Check your connection and open this tab again.';return}
+  const items=[...G4_SQS.map(n=>({k:String(n),name:`CS-${n}`,sub:G4_NICK[n],img:G4_PATCH[n]})),{k:'trss',name:'TRSS Requests',sub:'Training support',img:G4_PATCH.trss},{k:'menu',name:'Main menu',sub:'All squadrons',img:document.querySelector('.brand img').src}];
+  sheet.innerHTML=items.map(it=>{const url=siteBase()+(it.k==='menu'?'?menu=1':'?sq='+it.k);const q=qr(0,'M');q.addData(url);q.make();
+    return `<figure class="qr-card"><div class="qr-head"><img src="${it.img}" alt=""><div><b>${esc(it.name)}</b><span>${esc(it.sub)}</span></div></div>
+      <div class="qr-code">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div><figcaption>${esc(url.replace(/^https?:\/\//,''))}</figcaption></figure>`}).join('');
+  sheet.dataset.done='1';pq('qr-msg').textContent='';
+}
+pq('qr-print').onclick=async()=>{await qrRender();document.body.classList.add('printing-qr');window.print();setTimeout(()=>document.body.classList.remove('printing-qr'),500)};
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing-qr'));
+
+/* ---------- admin: every squadron's gift funds ---------- */
+async function sqKey(n,ka){const raw=await staffAuth.unwrap(await crypto.subtle.importKey('raw',fromB64(ka),'AES-GCM',false,['decrypt']),SQ_KEYS[n].a);
+  return raw?crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']):null}
+async function decWith(k,d){try{return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(d.iv)},k,fromB64(d.ct))))}catch(e){return null}}
+let fundsSeq=0;
+async function fundsRender(){
+  const box=pq('gp-funds-table'),msg=pq('gp-funds-msg'),pend=pq('gp-pend');if(!box)return;
+  const ka=adminKa();
+  if(!grpAuth.key){box.innerHTML='';pend.innerHTML='';pq('gp-pend-h').hidden=true;msg.textContent='';return}
+  if(!ka){box.innerHTML='';pend.innerHTML='';pq('gp-pend-h').hidden=true;msg.textContent='Sign in to Group 4 Staff with the group admin password to see every squadron’s balance here.';return}
+  const my=++fundsSeq;msg.textContent='Loading balances…';
+  let rows;try{rows=await G4_GET('gdocs?col=in.(giftfunds,gift_tx)&live=is.true&select=sq,col,id,body')||[]}catch(e){msg.textContent='Couldn’t load balances right now.';return}
+  const out=[],pending=[];
+  for(const n of G4_SQS){const k=await sqKey(n,ka);if(!k)continue;
+    const st=rows.find(r=>r.sq===n&&r.col==='giftfunds'&&r.id==='settings');const s=st?await decWith(k,st.body)||{}:{};
+    const tx=[];for(const r of rows.filter(r=>r.sq===n&&r.col==='gift_tx')){const o=await decWith(k,r.body);if(o)tx.push(o)}
+    const t={Requested:0,Approved:0,Swiped:0,Posted:0};tx.forEach(x=>{t[x.status]=(t[x.status]||0)+(+x.amount||0)});
+    const begin=+s.beginningBalance||0,pend$=t.Requested+t.Approved+t.Swiped;
+    out.push({n,begin,posted:t.Posted,pend:pend$,remaining:begin-t.Posted,available:begin-t.Posted-pend$,np:tx.filter(x=>x.status!=='Posted').length,fy:s.fiscalYear||''});
+    tx.filter(x=>x.status!=='Posted').forEach(x=>pending.push({...x,n}))}
+  if(my!==fundsSeq)return;
+  const sum=k=>out.reduce((a,r)=>a+r[k],0);
+  box.innerHTML=`<table class="gfd"><thead><tr><th>Squadron</th><th>Beginning</th><th>Posted</th><th>Pending</th><th>Remaining</th><th>Available</th></tr></thead><tbody>
+    ${out.map(r=>`<tr><td><a href="?sq=${r.n}" class="gfd-sq"><img src="${G4_PATCH[r.n]}" alt="">CS-${r.n}</a></td><td>${money(r.begin)}</td><td>${money(r.posted)}</td><td>${money(r.pend)}${r.np?` <span class="chip">${r.np}</span>`:''}</td><td class="${r.remaining<0?'neg':''}">${money(r.remaining)}</td><td class="${r.available<0?'neg':''}"><b>${money(r.available)}</b></td></tr>`).join('')}
+    </tbody><tfoot><tr><td>Group total</td><td>${money(sum('begin'))}</td><td>${money(sum('posted'))}</td><td>${money(sum('pend'))}</td><td>${money(sum('remaining'))}</td><td><b>${money(sum('available'))}</b></td></tr></tfoot></table>`;
+  msg.textContent='Remaining = beginning balance minus posted. Available also subtracts requests that are still pending.';
+  pending.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  pq('gp-pend-h').hidden=!pending.length;
+  pend.innerHTML=pending.map(x=>`<article class="gs-item"><img class="gfd-pimg" src="${G4_PATCH[x.n]}" alt=""><div class="gs-main">
+      <div class="gs-tags"><span class="gs-type">CS-${x.n}</span><span class="gs-sq">${esc(x.status||'')}</span>${x.date?`<span>${esc(x.date)}</span>`:''}</div>
+      <div class="gs-title">${money(+x.amount||0)} · ${esc(x.vendor||'')}</div>
+      <div class="gs-meta">${x.requestor?`<span>${esc(x.requestor)}</span>`:''}${x.description?`<span>${esc(x.description).slice(0,140)}</span>`:''}</div></div></article>`).join('');
+}
+pq('gp-funds-refresh').onclick=fundsRender;
+
+/* ---------- backup ---------- */
+pq('gp-backup').onclick=async()=>{
+  const msg=pq('gp-backup-msg'),btn=pq('gp-backup');btn.disabled=true;msg.textContent='Collecting…';
+  try{const rows=[];for(let off=0;;off+=200){const r=await G4_GET(`gdocs?live=is.true&select=sq,col,id,updated_at,body&order=sq.asc,col.asc,id.asc&limit=200&offset=${off}`)||[];rows.push(...r);if(r.length<200)break}
+    const data=JSON.stringify({site:'Fourth Group One Stop Shop',exportedAt:new Date().toISOString(),rows},null,0);
+    const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const dl=await window.claude.use('downloads');await dl.save({filename:`FourthGroup-backup-${stamp}.json`,data:new Blob([data],{type:'application/json'})});
+    msg.textContent=`Saved ${rows.length} items (${data.length>1048576?(data.length/1048576).toFixed(1)+" MB":Math.max(1,Math.round(data.length/1024))+" KB"}).`}
+  catch(e){console.warn(e);msg.textContent='The backup didn’t finish. Check your connection and try again.'}
+  btn.disabled=false;
+};
+
+/* ---------- hooks ---------- */
+(function(){
+  const prev=window.gsOnAuth||gsOnAuth;window.gsOnAuth=gsOnAuth=async function(){await prev();const on=!!grpAuth.key;
+    pq('gp-funds').hidden=!on;pq('gp-backup').closest('.panel').hidden=!on;if(on)fundsRender()};
+  document.addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(!t)return;
+    if(t.id==='tab-gcal')gcStart();if(t.id==='tab-qr')qrRender()});
+  if(G4_GROUP&&!G4_TRSS){pq('gp-funds').hidden=!grpAuth.key;pq('gp-backup').closest('.panel').hidden=!grpAuth.key}
+})();
 </script>
 <script>
 (function(){
@@ -3530,11 +3847,13 @@ tq('gp-trss-list').addEventListener('click',async e=>{const b=e.target.closest('
   document.title=SQN+' · Fourth Group One Stop Shop';
   const grpTab=document.getElementById('tab-grp'),trsTab=document.getElementById('tab-trss');
   trsTab.hidden=!G4_TRSS;
+  const extraTabs=['tab-gcal','tab-qr'].map(id=>document.getElementById(id));
+  extraTabs.forEach(t=>t.hidden=!(G4_GROUP&&!G4_TRSS));
   if(G4_TRSS){
     ['tab-mwr','tab-pagrp','tab-staff','tab-chief','tab-grp'].forEach(id=>{const t=document.getElementById(id);if(t)t.hidden=true});
     document.querySelectorAll('.side-subs').forEach(x=>x.remove());
     document.body.classList.add('is-grp');document.querySelector('header.top .unit').textContent='USAF Academy Fourth Group · TRSS Requests';
-    document.querySelector('header.top .sub').textContent='Request equipment and support for squadron training. Requests go straight to TRSS by email. Choose a squadron from the menu to open its own tools.';
+    document.querySelector('header.top .sub').textContent='Request equipment and support for squadron training. Requests go to your Group 4 staff team, who coordinate with TRSS. Choose a squadron from the menu to open its own tools.';
     show('tab-trss');
   }else if(G4_GROUP){
     ['tab-mwr','tab-pagrp','tab-staff','tab-chief'].forEach(id=>{const t=document.getElementById(id);if(t)t.hidden=true});
@@ -3544,7 +3863,7 @@ tq('gp-trss-list').addEventListener('click',async e=>{const b=e.target.closest('
     show('tab-grp');
   }else{
     grpTab.hidden=true;
-    if(grpTab.getAttribute('aria-selected')==='true'||trsTab.getAttribute('aria-selected')==='true')show('tab-mwr');
+    if([grpTab,trsTab,...extraTabs].some(t=>t.getAttribute('aria-selected')==='true'))show('tab-mwr');
   }
   document.querySelectorAll('.sq-name').forEach(e=>e.textContent=SQN);
   document.querySelectorAll('.sq-nick').forEach(e=>e.textContent=SQ_NICK);
